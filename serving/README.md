@@ -34,7 +34,7 @@ English templated dataset) — expected.
 
 ```
 OCI Data Science Pipeline         OCI DevOps Build              OCIR (public repo)
- prepare-data -> train -> eval     podman build + push    =>    fra.ocir.io/frlhgky6byd1/ner-serving:v3
+ prepare-data -> train -> eval     podman build + push    =>    fra.ocir.io/frlhgky6byd1/ner-serving:v4
         |                                                              |
         v                                                              v
    Model artifact (tarball in Object Storage)              Compute VM (VM.Standard.E3.Flex, Ubuntu 24.04)
@@ -73,7 +73,7 @@ after ~1 h and are no longer needed.
 - Shape `VM.Standard.E3.Flex` 1 OCPU / 8 GB, Ubuntu 24.04, AD-1, public subnet
   `10.0.1.0/24` of VCN `ner-serving-vcn` (`network_ids.json`).
 - Cloud-init: `apt-get install -y podman` then
-  `podman run -d --name ner-serving --restart=always -p 8080:8080 fra.ocir.io/frlhgky6byd1/ner-serving:v3`
+  `podman run -d --name ner-serving --restart=always -p 8080:8080 fra.ocir.io/frlhgky6byd1/ner-serving:v4`
   (anonymous pull — OCIR repo is public).
 - **Two firewall layers had to be opened** (otherwise external SYN times out
   while `localhost:8080` and the private IP work):
@@ -90,8 +90,8 @@ after ~1 h and are no longer needed.
 
 ## Rebuild / redeploy the image
 
-1. Edit `build_repo/` sources. `IMAGE_TAG` is already bumped to `v4` (the live
-   VM still runs `v3`, built before the cleanup; behavior is identical).
+1. Edit `build_repo/` sources and bump `IMAGE_TAG` in `build_spec.yaml` if you
+   want a new tag (current tag: `v4`).
 2. Push the sources:
 
    ```bash

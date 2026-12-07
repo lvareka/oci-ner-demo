@@ -21,7 +21,7 @@ DS pipeline (custom script steps)            ▼
   CPU distilbert, 15 epochs             as resource principal
         │
         ▼  model/ner-model.tar.gz
-OCI DevOps build (Podman) ──► OCIR  fra.ocir.io/frlhgky6byd1/ner-serving:v3
+OCI DevOps build (Podman) ──► OCIR  fra.ocir.io/frlhgky6byd1/ner-serving:v4
         │
         ▼
 Compute VM (Podman, :8080) ──► FastAPI /health, /predict

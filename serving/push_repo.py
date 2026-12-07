@@ -45,7 +45,7 @@ def main():
     redact = (quote(TOKEN, safe=""), TOKEN)
 
     with tempfile.TemporaryDirectory() as tmp:
-        rc, txt = run(["git", "clone", "--depth", "1", url, tmp], redact=redact)
+        rc, txt = run(["git", "clone", url, tmp], redact=redact)
         if rc != 0:
             # Empty repository: start a fresh history.
             run(["git", "init", "-b", "main"], cwd=tmp)
