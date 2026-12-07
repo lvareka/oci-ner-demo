@@ -1,0 +1,12 @@
+{
+  "vcn": "ocid1.vcn.oc1.eu-frankfurt-1.amaaaaaanr5f4ciapydhwqgww5qgqpbuujw3dv7maoicxq5ggtomoer4hyia",
+  "igw": "ocid1.internetgateway.oc1.eu-frankfurt-1.aaaaaaaazzpkovwcrjlkshidvknjcfelg4t53xotpezdexeocgn2mhjckneq",
+  "nat": "ocid1.natgateway.oc1.eu-frankfurt-1.aaaaaaaaptjcdwedclifbiik4rnjmjpcoqr2utsg65wcbrvdzjha4b3xo7hq",
+  "sgw": "ocid1.servicegateway.oc1.eu-frankfurt-1.aaaaaaaaqk5htwp3w63ajqkceocsejqu56zyfp33kj5fjlq4dm5o3wjqt53q",
+  "rt_pub": "ocid1.routetable.oc1.eu-frankfurt-1.aaaaaaaah5ny5s7wcapldfv4ykq6psyxklg3yyzu6ubldnqvb73jzfv4myxq",
+  "rt_priv": "ocid1.routetable.oc1.eu-frankfurt-1.aaaaaaaak7mx4z5wpdrdoecdaqejoqxuyhs4dbgfocz3afkuu4bc2tbtuxia",
+  "sl_pub": "ocid1.securitylist.oc1.eu-frankfurt-1.aaaaaaaabmdzudddk3ehytmnwj7parhppl2ac7jmpyffy2ixtl5v6asmy4ba",
+  "sl_priv": "ocid1.securitylist.oc1.eu-frankfurt-1.aaaaaaaawsvv4fmhav66nwqnqs4mszgx6ftt4nculldvnryahmja66dbi65q",
+  "sub_pub": "ocid1.subnet.oc1.eu-frankfurt-1.aaaaaaaahqxwdp4uep3e24uz7x4sue35m25k6xna6mbof4vcpdkbbjq65cqa",
+  "sub_priv": "ocid1.subnet.oc1.eu-frankfurt-1.aaaaaaaajzsu3adyjdzg5hnaxei34xi5j26gxxukc6kzig3fp3plvc23kaga"
+}

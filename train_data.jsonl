@@ -1,0 +1,80 @@
+{"tokens": ["David", "moved", "to", "Frankfurt", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Julia", "moved", "to", "Zurich", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["IBM", "is", "headquartered", "in", "Paris", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Samuel", "moved", "to", "Berlin", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Salesforce", "announced", "DataScience", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Carol", "works", "at", "SAP", "in", "Zurich", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Oracle", "announced", "Redis", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Salesforce", "is", "headquartered", "in", "Zurich", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Tina", "and", "Julia", "joined", "Oracle", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Salesforce", "is", "headquartered", "in", "Ashburn", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Emma", "deployed", "TensorFlow", "in", "Ashburn", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Carol", "works", "at", "Nvidia", "in", "Paris", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Michael", "deployed", "Airflow", "in", "Madrid", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Paula", "works", "at", "Amazon", "in", "Lisbon", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Samuel", "works", "at", "Netflix", "in", "Dublin", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["SAP", "announced", "Kubernetes", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Henry", "works", "at", "Netflix", "in", "Berlin", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Amazon", "is", "headquartered", "in", "Lisbon", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Paula", "deployed", "Spark", "in", "Prague", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Michael", "deployed", "TensorFlow", "in", "Madrid", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Carol", "moved", "to", "Prague", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Siemens", "announced", "Docker", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Nina", "and", "Julia", "joined", "Siemens", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Laura", "moved", "to", "London", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Google", "is", "headquartered", "in", "Ashburn", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Julia", "and", "Carol", "joined", "SAP", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Adobe", "announced", "TensorFlow", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Quentin", "moved", "to", "Lisbon", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Paula", "moved", "to", "Munich", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Emma", "deployed", "TensorFlow", "in", "Madrid", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Tina", "moved", "to", "Warsaw", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Nvidia", "announced", "Spark", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["IBM", "is", "headquartered", "in", "Sydney", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Bob", "works", "at", "Amazon", "in", "Munich", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Frank", "moved", "to", "Warsaw", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Microsoft", "announced", "Kafka", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Victor", "and", "Paula", "joined", "Spotify", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Oracle", "announced", "Kubernetes", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Samuel", "moved", "to", "Madrid", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Laura", "moved", "to", "Paris", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Oscar", "deployed", "Docker", "in", "Toronto", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Julia", "works", "at", "Meta", "in", "Paris", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Kevin", "moved", "to", "Vienna", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Intel", "is", "headquartered", "in", "Prague", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Oracle", "announced", "Airflow", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Quentin", "deployed", "DataScience", "in", "Paris", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Kevin", "deployed", "TensorFlow", "in", "London", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Microsoft", "is", "headquartered", "in", "Berlin", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Quentin", "moved", "to", "Berlin", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["IBM", "announced", "Docker", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Quentin", "moved", "to", "Prague", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Rachel", "deployed", "Airflow", "in", "Warsaw", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["SAP", "is", "headquartered", "in", "Rome", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Michael", "and", "Quentin", "joined", "Uber", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Henry", "works", "at", "Siemens", "in", "Berlin", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Alice", "deployed", "Airflow", "in", "Zurich", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Siemens", "announced", "DataScience", "today", "."], "labels": ["B-ORG", "O", "B-PRODUCT", "O", "O"]}
+{"tokens": ["Bob", "works", "at", "Siemens", "in", "Berlin", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Laura", "works", "at", "Microsoft", "in", "Zurich", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Quentin", "deployed", "TensorFlow", "in", "Munich", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Tina", "moved", "to", "Sydney", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Airbus", "is", "headquartered", "in", "Warsaw", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Amazon", "is", "headquartered", "in", "Paris", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Oscar", "moved", "to", "Dublin", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Oscar", "and", "Quentin", "joined", "Google", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["David", "moved", "to", "London", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Laura", "and", "David", "joined", "Siemens", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["SAP", "is", "headquartered", "in", "Toronto", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Salesforce", "is", "headquartered", "in", "Prague", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Paula", "deployed", "TensorFlow", "in", "Berlin", "."], "labels": ["B-PER", "O", "B-PRODUCT", "O", "B-LOC", "O"]}
+{"tokens": ["Samuel", "and", "David", "joined", "Google", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Samuel", "moved", "to", "Frankfurt", "."], "labels": ["B-PER", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Henry", "works", "at", "Meta", "in", "Warsaw", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Quentin", "and", "Grace", "joined", "Nvidia", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Frank", "works", "at", "Nvidia", "in", "Frankfurt", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Julia", "and", "Quentin", "joined", "Netflix", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Samuel", "and", "Quentin", "joined", "IBM", "."], "labels": ["B-PER", "O", "B-PER", "O", "B-ORG", "O"]}
+{"tokens": ["Netflix", "is", "headquartered", "in", "Vienna", "."], "labels": ["B-ORG", "O", "O", "O", "B-LOC", "O"]}
+{"tokens": ["Tina", "works", "at", "Google", "in", "Ashburn", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}
+{"tokens": ["Bob", "works", "at", "Airbus", "in", "Prague", "."], "labels": ["B-PER", "O", "O", "B-ORG", "O", "B-LOC", "O"]}

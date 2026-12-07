@@ -1,0 +1,33 @@
+version: 0.1
+component: build
+timeoutInSeconds: 3600
+shell: bash
+failImmediatelyOnError: true
+env:
+  variables:
+    REGISTRY: "fra.ocir.io"
+    REPO: "frlhgky6byd1/ner-serving"
+    IMAGE_TAG: "v4"
+steps:
+  - type: Command
+    name: "download-model"
+    # MODEL_PAR_URL is a build pipeline parameter (a pre-authenticated request,
+    # i.e. a time-limited credential) — never committed to this repository.
+    command: |
+      set -euo pipefail
+      mkdir -p model
+      curl -fsSL "${MODEL_PAR_URL}" -o ner-model.tar.gz
+      tar xzf ner-model.tar.gz -C model --strip-components=1
+      echo "Model files:"; ls -la model
+
+  - type: Command
+    name: "build-and-push"
+    command: |
+      set -euo pipefail
+      if command -v docker >/dev/null 2>&1; then CE=docker; else CE=podman; fi
+      echo "container engine: $CE"
+      IMAGE="$REGISTRY/$REPO:$IMAGE_TAG"
+      "$CE" build -t "$IMAGE" .
+      echo "${OCIR_TOKEN}" | "$CE" login "$REGISTRY" -u "${OCIR_USERNAME}" --password-stdin
+      "$CE" push "$IMAGE"
+      echo "Pushed $IMAGE"

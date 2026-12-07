@@ -1,0 +1,7 @@
+{
+  "evaluation_examples": 30,
+  "seqeval_precision": 1.0,
+  "seqeval_recall": 1.0,
+  "seqeval_f1": 1.0,
+  "status": "completed"
+}

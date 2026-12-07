@@ -1,0 +1,17 @@
+# OCI credentials and secrets — never commit
+serving/api_config
+serving/keys/
+serving/par_ids.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Local build inputs / model copies
+serving/build_repo/model/
+serving/build_repo/*.tar.gz
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store

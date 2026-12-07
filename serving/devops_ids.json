@@ -1,0 +1,9 @@
+{
+  "project_id": "ocid1.devopsproject.oc1.eu-frankfurt-1.amaaaaaanr5f4ciavbt3o2hph23p44n32tmasbviqgbxkw54ac4w4zh6lo5a",
+  "repo_id": "ocid1.devopsrepository.oc1.eu-frankfurt-1.amaaaaaanr5f4ciaahwqo4ttl33c4m665r4bgr35tuks3tdnwxcjwoxhjlfa",
+  "http_url": "https://devops.scmservice.eu-frankfurt-1.oci.oraclecloud.com/namespaces/frlhgky6byd1/projects/ner-serving/repositories/ner-serving-repo",
+  "ssh_url": "ssh://devops.scmservice.eu-frankfurt-1.oci.oraclecloud.com/namespaces/frlhgky6byd1/projects/ner-serving/repositories/ner-serving-repo",
+  "default_branch": "refs/heads/main",
+  "build_pipeline_id": "ocid1.devopsbuildpipeline.oc1.eu-frankfurt-1.amaaaaaanr5f4ciamjabmid27ju3rkszg4kv2pgnfuldyki6shwdt2mtul3q",
+  "build_stage_id": "ocid1.devopsbuildpipelinestage.oc1.eu-frankfurt-1.amaaaaaanr5f4cia3flbzbirnsn4y5q5kcao45keazk5wbekuz3u6okprruq"
+}
