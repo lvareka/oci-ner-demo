@@ -53,14 +53,18 @@ def main():
             run(["git", "init", "-b", "main"], cwd=tmp)
             run(["git", "remote", "add", "origin", url], cwd=tmp, redact=redact)
 
+        # Never ship caches or local git state as build sources.
+        ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
         for src in BUILD_REPO.iterdir():
-            if src.name == ".git":
+            if src.name in (".git", "__pycache__"):
                 continue
             dst = Path(tmp) / src.name
             if src.is_dir():
-                shutil.copytree(src, dst, dirs_exist_ok=True)
-            else:
+                shutil.copytree(src, dst, dirs_exist_ok=True, ignore=ignore)
+            elif src.suffix != ".pyc":
                 shutil.copy2(src, dst)
+        # Remove caches leaked by earlier pushes.
+        shutil.rmtree(Path(tmp) / "__pycache__", ignore_errors=True)
 
         run(["git", "add", "-A"], cwd=tmp)
         rc, txt = run(
