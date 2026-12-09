@@ -199,9 +199,8 @@ security-lists`).
   tables, security lists, gateways, VCN and the model PARs).
 - After the 30-day trial expires, all paid resources stop (VM, OCIR, DevOps,
   DS); Always Free resources (A1 VM, Object Storage 20 GB) continue. The model
-  tarball and the dataset live in bucket `ner-demo-data` (`frlhgky6byd1`).
-- Local 245 MB model copies were removed during the cleanup; the bucket holds
-  both `model/ner-model.tar.gz` and `serving/ner-serving-artifact.zip`.
+  tarball (`model/ner-model.tar.gz`) and the dataset live in bucket
+  `ner-demo-data` (`frlhgky6byd1`).
 
 ## Security
 

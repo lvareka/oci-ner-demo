@@ -6,6 +6,7 @@ function to run. Steps exchange data only through Object Storage:
   <prefix>/train.jsonl, <prefix>/validation.jsonl   raw inputs
   <prefix>/prepared/{train,validation}.jsonl        output of prepare()
   <prefix>/model/ner-model.tar.gz                   output of train()
+  <prefix>/model/metadata.json                      lineage metadata from train()
   <prefix>/evaluation/metrics.json                  output of evaluate()
   <prefix>/logs/<action>-error.log                  failure traceback
 

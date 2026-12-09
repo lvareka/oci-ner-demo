@@ -56,6 +56,9 @@ wiring is.
    writes `pipeline_ids.json`.
 4. `python run_pipeline.py` — starts a run and monitors it; exit code 0 only on
    SUCCEEDED.
+5. `python register_model.py v1` — promotes the trained model into the Model
+   Catalog (version set + version label + artifact + lineage). Writes
+   `model_registry_ids.json`.
 
 Serving (image build, deploy, test) is in [`serving/README.md`](serving/README.md).
 
@@ -283,3 +286,10 @@ python serving/test_endpoint.py
 
 Expected entities: `Alice`/`Bob` = PER, `Oracle`/`Google` = ORG,
 `Frankfurt`/`London`/`Berlin` = LOC, `TensorFlow` = PRODUCT.
+
+Registry idempotency (re-running an existing label reuses the model and skips
+the artifact upload):
+
+```bash
+python register_model.py v1
+```

@@ -16,14 +16,13 @@ PROJECT_ID = "ocid1.devopsproject.oc1.eu-frankfurt-1.amaaaaaanr5f4ciavbt3o2hph23
 def main():
     """Create the HOSTED code repository and persist its OCIDs to devops_ids.json."""
     cli = oci.devops.DevopsClient(oci.config.from_file(str(CONFIG)))
-    proj_id = PROJECT_ID
-    print("Using DevOps project:", proj_id, flush=True)
+    print("Using DevOps project:", PROJECT_ID, flush=True)
 
     print("Creating code repository ...", flush=True)
     repo = cli.create_repository(
         CreateRepositoryDetails(
             name="ner-serving-repo",
-            project_id=proj_id,
+            project_id=PROJECT_ID,
             repository_type="HOSTED",
             description="Container build sources for NER serving",
         )

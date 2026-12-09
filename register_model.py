@@ -1,8 +1,9 @@
 """Promote the trained model into the Data Science Model Catalog.
 
 This is the managed model registry: each run registers a new version of the
-model in a version set, imports the weights from Object Storage, and attaches
-lineage metadata (dataset fingerprint, labels, template version, metrics).
+model in a version set, attaches the weights from Object Storage as the model
+artifact, and records lineage metadata (dataset fingerprint, labels, template
+version, metrics).
 
 Reads evaluation/metrics.json and model/metadata.json from the bucket; if the
 latter is missing (older pipeline runs) it derives labels + dataset MD5 from
@@ -31,7 +32,6 @@ PROJECT = "ocid1.datascienceproject.oc1.eu-frankfurt-1.amaaaaaanr5f4cia2cwcd4khj
 NAMESPACE = "frlhgky6byd1"
 BUCKET = "ner-demo-data"
 PREFIX = "datasets/books-ner-dataset"
-REGION = "eu-frankfurt-1"
 VERSION_SET_NAME = "ner-model"
 TEMPLATE_VERSION = "1.0.0"
 
@@ -137,10 +137,17 @@ def main():
 
     # Upload the weights from Object Storage. import_model_artifact returns a
     # spurious 404 on this tenancy, so use the direct upload route instead.
-    obj = storage.get_object(NAMESPACE, BUCKET, f"{PREFIX}/model/ner-model.tar.gz")
-    print(f"Uploading artifact ({len(obj.data.content)} bytes) ...")
-    ds.create_model_artifact(model.id, io.BytesIO(obj.data.content))
-    print("Artifact uploaded.")
+    # Skip when an artifact is already attached (idempotent re-run of a label).
+    try:
+        ds.head_model_artifact(model.id)
+        print("Artifact already present; skipping upload.")
+    except oci.exceptions.ServiceError as e:
+        if e.status != 404:
+            raise
+        obj = storage.get_object(NAMESPACE, BUCKET, f"{PREFIX}/model/ner-model.tar.gz")
+        print(f"Uploading artifact ({len(obj.data.content)} bytes) ...")
+        ds.create_model_artifact(model.id, io.BytesIO(obj.data.content))
+        print("Artifact uploaded.")
 
     REGISTRY_IDS.write_text(
         json.dumps(
