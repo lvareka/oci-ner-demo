@@ -1,3 +1,17 @@
+"""Pipeline step entrypoint for prepare / train / evaluate.
+
+One artifact serves all three pipeline steps; OCI sets NER_ACTION to select the
+function to run. Steps exchange data only through Object Storage:
+
+  <prefix>/train.jsonl, <prefix>/validation.jsonl   raw inputs
+  <prefix>/prepared/{train,validation}.jsonl        output of prepare()
+  <prefix>/model/ner-model.tar.gz                   output of train()
+  <prefix>/evaluation/metrics.json                  output of evaluate()
+  <prefix>/logs/<action>-error.log                  failure traceback
+
+Env: NER_ACTION (required), OCI_NAMESPACE, OCI_BUCKET, OCI_PREFIX.
+"""
+
 import os
 import sys
 import json
@@ -57,6 +71,7 @@ def env():
 
 
 def read_jsonl(local_file):
+    """Parse JSONL into {tokens, labels}; accepts common key aliases (e.g. ner_tags)."""
     rows = []
     with open(local_file, encoding="utf-8") as f:
         for line in f:
@@ -75,6 +90,7 @@ def read_jsonl(local_file):
 
 
 def prepare():
+    """Download raw splits, normalize them, upload to <prefix>/prepared/."""
     install(["oci"])
 
     namespace, bucket, prefix = env()
@@ -96,6 +112,11 @@ def prepare():
 
 
 def train():
+    """Fine-tune distilbert on prepared/train.jsonl and upload the model tar.gz.
+
+    The label set is derived from the data, so the saved model config is
+    self-describing for serving.
+    """
     install_cpu_torch()
     install(["oci", "transformers<5", "datasets", "accelerate"])
 
@@ -138,6 +159,8 @@ def train():
                 if word_id is None:
                     label_ids.append(-100)
                 elif word_id != previous:
+                    # Only the first subword of a word carries its label;
+                    # -100 is the Hugging Face ignore index for the rest.
                     label_ids.append(label_to_id[str(labels[word_id])])
                 else:
                     label_ids.append(-100)
@@ -190,6 +213,7 @@ def train():
 
 
 def evaluate():
+    """Score the trained model on the validation split; upload metrics.json."""
     install_cpu_torch()
     install(["oci", "transformers<5", "seqeval"])
 
@@ -259,15 +283,17 @@ def evaluate():
 
 
 def report_error(action, tb):
+    """Best-effort upload of the traceback so failures are visible in the bucket."""
     try:
         namespace, bucket, prefix = env()
         Path("/tmp/error.log").write_text(tb)
         upload("/tmp/error.log", namespace, bucket, f"{prefix}/logs/{action}-error.log")
     except Exception:
-        pass
+        pass  # keep the original exception intact
 
 
 def main():
+    # OCI runs the same artifact for every step; NER_ACTION picks the function.
     action = os.environ.get("NER_ACTION")
     try:
         if action == "prepare":

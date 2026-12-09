@@ -30,6 +30,7 @@ REPO_URL = (
 
 
 def run(args, cwd=None, redact=()):
+    """Run a git command; return (rc, combined output) with secrets redacted."""
     out = subprocess.run(args, cwd=cwd, capture_output=True, text=True)
     text = ((out.stdout or "") + (out.stderr or "")).strip()
     for r in redact:
@@ -44,10 +45,11 @@ def main():
     url = f"https://{quote(GIT_USER, safe='')}:{quote(TOKEN, safe='')}@{REPO_URL}"
     redact = (quote(TOKEN, safe=""), TOKEN)
 
+    # Clone into a temp dir so build_repo/ itself never carries git state.
     with tempfile.TemporaryDirectory() as tmp:
         rc, txt = run(["git", "clone", url, tmp], redact=redact)
         if rc != 0:
-            # Empty repository: start a fresh history.
+            # Brand-new repository: clone of an empty repo fails; start history.
             run(["git", "init", "-b", "main"], cwd=tmp)
             run(["git", "remote", "add", "origin", url], cwd=tmp, redact=redact)
 
@@ -67,6 +69,7 @@ def main():
             cwd=tmp,
         )
         print("commit:", rc, txt.splitlines()[-1] if txt else "")
+        # Sources may already be identical; that is not an error.
         if rc != 0 and "nothing to commit" not in txt:
             sys.exit("commit failed")
 

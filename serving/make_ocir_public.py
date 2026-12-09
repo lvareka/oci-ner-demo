@@ -10,6 +10,7 @@ REPO_NAME = "ner-serving"
 
 
 def main():
+    """Make the container repository public so the VM can pull anonymously."""
     cfg = oci.config.from_file(str(CONFIG))
     cli = oci.artifacts.ArtifactsClient(cfg)
 

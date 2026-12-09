@@ -25,6 +25,7 @@ TERMINAL = {"SUCCEEDED", "FAILED", "CANCELED", "DELETED", "NEEDS_ATTENTION"}
 
 
 def monitor(client, run_id):
+    """Print step states every 30 s; return True only if the run succeeded."""
     while True:
         r = client.get_pipeline_run(run_id).data
         steps = {s.step_name: s.lifecycle_state for s in r.step_runs}
@@ -50,6 +51,8 @@ def main():
 
     args = sys.argv[1:]
     if args and args[0] == "--run":
+        if len(args) < 2:
+            sys.exit("Usage: python run_pipeline.py --run <run-ocid>")
         run_id = args[1]
         print(f"Monitoring existing run: {run_id}")
     else:

@@ -29,12 +29,14 @@ BUILD_IMAGE = "OL8_X86_64_STANDARD_10"
 
 
 def main():
+    """Ensure pipeline + stage exist, run one build, wait for the final state."""
     cfg = oci.config.from_file(str(CONFIG))
     cli = oci.devops.DevopsClient(cfg)
     ids = json.loads(IDS_FILE.read_text())
     bp_id = ids["build_pipeline_id"]
 
     print("Using build pipeline:", bp_id, flush=True)
+    # Stages can only be created once the pipeline itself is ACTIVE.
     while True:
         st = cli.get_build_pipeline(bp_id).data.lifecycle_state
         print("pipeline state:", st, flush=True)
@@ -44,6 +46,7 @@ def main():
             raise RuntimeError(f"pipeline in bad state: {st}")
         time.sleep(10)
 
+    # Reuse an existing stage; build_spec.yaml is read from git at run time.
     existing = cli.list_build_pipeline_stages(build_pipeline_id=bp_id).data.items
     if existing:
         stage = existing[0]
@@ -55,6 +58,7 @@ def main():
                 display_name="build-and-push",
                 build_pipeline_stage_type="BUILD",
                 build_pipeline_id=bp_id,
+                # The first stage's predecessor is the pipeline itself (OCI rule).
                 build_pipeline_stage_predecessor_collection=BuildPipelineStagePredecessorCollection(
                     items=[BuildPipelineStagePredecessor(id=bp_id)]
                 ),
@@ -86,6 +90,7 @@ def main():
     ).data
     print("BUILD_RUN_ID:", br.id, flush=True)
 
+    # Build logs go to OCI Logging (devops SERVICE log), not to this stdout.
     terminal = {"SUCCEEDED", "FAILED", "CANCELED"}
     while True:
         r = cli.get_build_run(br.id).data

@@ -1,4 +1,12 @@
-import json, random
+"""Generate a deterministic synthetic NER dataset from sentence templates.
+
+Writes train_data.jsonl (80 rows) and val_data.jsonl (30 rows) next to this
+script. The fixed seed keeps the output reproducible; labels are PER / ORG /
+LOC / PRODUCT and only single-token entities are produced.
+"""
+
+import json
+import random
 from pathlib import Path
 
 random.seed(42)
@@ -10,13 +18,14 @@ locs = ["Frankfurt","London","Berlin","Paris","Munich","Prague","Vienna","Zurich
 products = ["DataScience","Kubernetes","Docker","TensorFlow","PyTorch","Spark","Kafka","Postgres","Redis","Airflow"]
 
 def tags(tokens, ent):
-    # ent: list of (start_idx, label_prefix) for single-token entities
+    """Return BIO labels; `ent` is [(token_index, label_prefix)]."""
     out = ["O"] * len(tokens)
     for idx, pref in ent:
         out[idx] = "B-" + pref
     return out
 
 def make_sentence():
+    """Render one random template as (tokens, labels)."""
     t = random.choice([
         "person_org_loc",
         "org_loc",
@@ -51,6 +60,7 @@ def make_sentence():
         return toks, tags(toks, [(0,"PER"),(3,"LOC")])
 
 def gen(n):
+    """Sample n unique sentences; duplicates are rejected by token tuple."""
     rows = []
     seen = set()
     while len(rows) < n:
@@ -63,23 +73,30 @@ def gen(n):
     return rows
 
 def write(path, rows):
+    """Write rows as JSONL."""
     with open(path, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
 
-train = gen(80)
-val = gen(30)
-# ensure val sentences differ from train
-train_keys = {tuple(r["tokens"]) for r in train}
-val = [r for r in val if tuple(r["tokens"]) not in train_keys]
-while len(val) < 30:
-    extra = gen(1)
-    if tuple(extra[0]["tokens"]) not in train_keys:
-        val.append(extra[0])
 
-write(OUT / "train_data.jsonl", train)
-write(OUT / "val_data.jsonl", val)
+def main():
+    train = gen(80)
+    val = gen(30)
+    # Keep validation disjoint from train so evaluation is honest.
+    train_keys = {tuple(r["tokens"]) for r in train}
+    val = [r for r in val if tuple(r["tokens"]) not in train_keys]
+    while len(val) < 30:
+        extra = gen(1)
+        if tuple(extra[0]["tokens"]) not in train_keys:
+            val.append(extra[0])
 
-labels = sorted({lab for r in train+val for lab in r["labels"]})
-print("train:", len(train), "val:", len(val))
-print("labels:", labels)
+    write(OUT / "train_data.jsonl", train)
+    write(OUT / "val_data.jsonl", val)
+
+    labels = sorted({lab for r in train + val for lab in r["labels"]})
+    print("train:", len(train), "val:", len(val))
+    print("labels:", labels)
+
+
+if __name__ == "__main__":
+    main()

@@ -31,6 +31,7 @@ PIPELINE_IDS = HERE / "pipeline_ids.json"
 PROJECT = "ocid1.datascienceproject.oc1.eu-frankfurt-1.amaaaaaanr5f4cia2cwcd4khj25wxyab66ihzy7eass5t6ea4wcrnworaywa"
 LOG_GROUP = "ocid1.loggroup.oc1.eu-frankfurt-1.amaaaaaanr5f4ciawpz2yibod4yqjforwt52whshko4nr3lsntk3gsjndqda"
 
+# Contract shared with ner_step.py: storage location + entrypoint file name.
 ENV_COMMON = {
     "OCI_BUCKET": "ner-demo-data",
     "OCI_NAMESPACE": "frlhgky6byd1",
@@ -40,6 +41,8 @@ ENV_COMMON = {
 
 
 def infra():
+    """Per-step compute. E4 is used because this trial has zero user E4 quota
+    but the service itself provisions E4 for pipeline steps."""
     return PipelineInfrastructureConfigurationDetails(
         shape_name="VM.Standard.E4.Flex",
         block_storage_size_in_gbs=50,
@@ -50,6 +53,7 @@ def infra():
 
 
 def step(name, action, depends_on, max_runtime):
+    """Build one CUSTOM_SCRIPT step; NER_ACTION selects the function at runtime."""
     env = dict(ENV_COMMON)
     env["NER_ACTION"] = action
     return PipelineCustomScriptStepDetails(
@@ -65,6 +69,7 @@ def step(name, action, depends_on, max_runtime):
 
 
 def wait_for_state(client, pipeline_id, target, timeout_s=600):
+    """Poll until the pipeline reaches target; fail fast on bad states."""
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         p = client.get_pipeline(pipeline_id).data
@@ -104,6 +109,7 @@ def main():
     print(f"Created pipeline {resp.data.display_name}: {pid}")
     print(f"Initial state: {resp.data.lifecycle_state}")
 
+    # The same zip is uploaded to every step; NER_ACTION differentiates them.
     data = ARTIFACT.read_bytes()
     for name in ("prepare-data", "train", "evaluate"):
         client.create_step_artifact(

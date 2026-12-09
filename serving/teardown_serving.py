@@ -20,6 +20,7 @@ BUCKET = "ner-demo-data"
 
 
 def terminate(compute, instance_id):
+    """Terminate the instance and wait until it is gone (404 counts as gone)."""
     print("Terminating instance", instance_id)
     compute.terminate_instance(instance_id, preserve_boot_volume=False)
     while True:
@@ -49,6 +50,7 @@ def main():
 
     terminate(compute, vm_ids["instance"])
 
+    # Delete dependents first: subnets -> route tables/security lists -> gateways -> VCN.
     for key in ("sub_pub", "sub_priv"):
         vnet.delete_subnet(net[key])
         print("Deleted subnet", key)

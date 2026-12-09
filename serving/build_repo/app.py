@@ -1,5 +1,12 @@
+"""NER serving API: GET /health and POST /predict.
+
+The model is baked into the image at MODEL_DIR. Offline flags are set before
+transformers is imported so the container never calls the Hugging Face Hub.
+"""
+
 import os
 
+# Must be set before transformers is imported to take effect.
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
@@ -31,6 +38,7 @@ def health():
 
 
 def _predict(text):
+    """Tag words, keep the first-subword label, merge B-/I- runs into entities."""
     words = text.split()
     if not words:
         return {"text": text, "entities": [], "count": 0}

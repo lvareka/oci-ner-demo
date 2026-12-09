@@ -16,6 +16,7 @@ LOG_GROUP_ID = "ocid1.loggroup.oc1.eu-frankfurt-1.amaaaaaanr5f4ciawpz2yibod4yqjf
 
 
 def main():
+    """Create the DevOps SERVICE log once; exits early if it already exists."""
     cfg = oci.config.from_file(str(CONFIG))
     cli = oci.logging.LoggingManagementClient(cfg)
 

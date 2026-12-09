@@ -22,6 +22,7 @@ SAMPLES = [
 
 
 def base_url():
+    """Resolve the target from argv (IP or URL) or from vm_ids.json."""
     if len(sys.argv) > 1:
         arg = sys.argv[1].rstrip("/")
         return arg if "://" in arg else f"http://{arg}:8080"
@@ -32,6 +33,7 @@ def base_url():
 def main():
     base = base_url()
     print(f"Polling {base}/health (cloud-init can take ~10 min) ...")
+    # 72 x 10 s: cloud-init plus a cold container/model start.
     for _ in range(72):
         try:
             with urllib.request.urlopen(base + "/health", timeout=5) as r:
