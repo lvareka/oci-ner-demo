@@ -36,7 +36,7 @@ English templated dataset) — expected.
 
 ```
 OCI Data Science Pipeline         OCI DevOps Build              OCIR (public repo)
- prepare-data -> train -> eval     podman build (code only) => fra.ocir.io/frlhgky6byd1/ner-serving:v5
+ prepare-data -> train -> eval     podman build (code only) => fra.ocir.io/frlhgky6byd1/ner-serving:v6
         |                              |                                     |
         |                              v                                     v
         |                     Model weights (tarball in Object Storage)     Compute VM (E3.Flex, Ubuntu 24.04)
@@ -80,7 +80,7 @@ after ~1 h and are no longer needed.
 - Cloud-init: `apt-get install -y podman` then
   `podman run -d --name ner-serving --restart=always -p 8080:8080 \
      -e MODEL_URI=<model PAR url> \
-     fra.ocir.io/frlhgky6byd1/ner-serving:v5`
+     fra.ocir.io/frlhgky6byd1/ner-serving:v6`
   (anonymous pull — OCIR repo is public; the model comes from `MODEL_URI`).
 - **Two firewall layers had to be opened** (otherwise external SYN times out
   while `localhost:8080` and the private IP work):
@@ -100,18 +100,18 @@ after ~1 h and are no longer needed.
 **Rebuild the image (code changes only):**
 
 1. Edit `build_repo/` sources; bump `IMAGE_TAG` in `build_spec.yaml` for a new
-   tag (current: `v5`).
+   tag (current: `v6`).
 2. Push the sources: `OCI_AUTH_TOKEN=<auth-token> python push_repo.py`.
 3. Build: `python devops_build.py` — a single `podman build` of the code, then
    login/push to OCIR. No model is baked in, so builds are fast and small.
 4. On the VM (`ssh -i keys/vm_key ubuntu@92.6.148.231`):
 
    ```bash
-   sudo podman pull fra.ocir.io/frlhgky6byd1/ner-serving:v5
+   sudo podman pull fra.ocir.io/frlhgky6byd1/ner-serving:v6
    sudo podman rm -f ner-serving
    sudo podman run -d --name ner-serving --restart=always -p 8080:8080 \
      -e MODEL_URI=<model PAR url> \
-     fra.ocir.io/frlhgky6byd1/ner-serving:v5
+     fra.ocir.io/frlhgky6byd1/ner-serving:v6
    ```
 
 5. Verify: `python test_endpoint.py`.

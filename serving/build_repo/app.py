@@ -15,6 +15,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import torch
 import uvicorn
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from transformers import AutoModelForTokenClassification, AutoTokenizer
 
@@ -32,6 +33,12 @@ app = FastAPI(title="NER serving")
 
 class PredictRequest(BaseModel):
     text: str = ""
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    """Redirect the bare URL to the interactive Swagger UI."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")
