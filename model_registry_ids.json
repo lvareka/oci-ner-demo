@@ -1,0 +1,6 @@
+{
+  "version_set_id": "ocid1.datasciencemodelversionset.oc1.eu-frankfurt-1.amaaaaaanr5f4ciaww2epsuuv3dlzc4h7szdrvmzzp47fnoyqjyciczkqg2a",
+  "model_id": "ocid1.datasciencemodel.oc1.eu-frankfurt-1.amaaaaaanr5f4cia7dyo3lo6ez4xenrc6nzxxqugi52dq6l4kk5baqqtc2vq",
+  "version_label": "v1",
+  "display_name": "ner-model-v1"
+}

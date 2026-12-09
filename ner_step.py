@@ -15,6 +15,8 @@ Env: NER_ACTION (required), OCI_NAMESPACE, OCI_BUCKET, OCI_PREFIX.
 import os
 import sys
 import json
+import hashlib
+import datetime
 import subprocess
 import traceback
 from pathlib import Path
@@ -24,6 +26,15 @@ PREFIX_DEFAULT = "datasets/books-ner-dataset"
 
 def log(msg):
     print(msg, flush=True)
+
+
+def md5_file(path):
+    """Hex MD5 of a local file, used to fingerprint the training dataset."""
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def install(packages, index_url=None):
@@ -209,6 +220,19 @@ def train():
         tar.add("/tmp/ner-model", arcname="ner-model")
 
     upload(archive, namespace, bucket, f"{prefix}/model/ner-model.tar.gz")
+
+    # Publish model metadata alongside the weights so promotion into the model
+    # registry (register_model.py) can attach lineage without re-deriving it.
+    meta = {
+        "template_version": "1.0.0",
+        "labels": label_values,
+        "dataset_md5": md5_file(local_train),
+        "model_size_bytes": Path(archive).stat().st_size,
+        "trained_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }
+    meta_path = "/tmp/metadata.json"
+    Path(meta_path).write_text(json.dumps(meta, indent=2))
+    upload(meta_path, namespace, bucket, f"{prefix}/model/metadata.json")
     log("Training completed.")
 
 

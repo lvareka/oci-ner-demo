@@ -1,7 +1,9 @@
 """NER serving API: GET /health and POST /predict.
 
-The model is baked into the image at MODEL_DIR. Offline flags are set before
-transformers is imported so the container never calls the Hugging Face Hub.
+The model is downloaded into MODEL_DIR by entrypoint.sh at startup (from the
+MODEL_URI pre-authenticated request); the image carries code only. Offline
+flags are set before transformers is imported so the container never calls the
+Hugging Face Hub.
 """
 
 import os

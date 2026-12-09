@@ -20,11 +20,15 @@ DS pipeline (custom script steps)            ▼
   prepare-data ─► train ─► evaluate     steps read/write the bucket
   CPU distilbert, 15 epochs             as resource principal
         │
-        ▼  model/ner-model.tar.gz
-OCI DevOps build (Podman) ──► OCIR  fra.ocir.io/frlhgky6byd1/ner-serving:v4
-        │
+        ▼  model/ner-model.tar.gz + metadata.json
+Model Catalog (register_model.py) ──► version set "ner-model" + version labels
+        │                                  (weights stay in Object Storage)
+        ▼  MODEL_URI (pre-authenticated request)
+OCI DevOps build (Podman) ──► OCIR  fra.ocir.io/frlhgky6byd1/ner-serving:v5
+        │                                  (image = code only, no model)
         ▼
 Compute VM (Podman, :8080) ──► FastAPI /health, /predict
+        (entrypoint downloads the model at startup from MODEL_URI)
 ```
 
 Last pipeline run: seqeval F1 = 1.0 on 30 held-out sentences
@@ -64,6 +68,7 @@ Serving (image build, deploy, test) is in [`serving/README.md`](serving/README.m
 | `ner-artifact.zip` | Step artifact (`ner_step.py` at the ZIP root). Rebuild it whenever `ner_step.py` changes. |
 | `rebuild_pipeline.py` | New pipeline + artifact upload (artifacts are immutable once ACTIVE). Writes `pipeline_ids.json`. |
 | `run_pipeline.py` | Create + monitor a run, or `--run <ocid>` to monitor an existing one. |
+| `register_model.py` | Promotes a trained model into the Model Catalog: version set `ner-model`, version label, lineage tags, artifact upload. Writes `model_registry_ids.json`. |
 | `train_data.jsonl`, `val_data.jsonl`, `metrics_v6.json` | Dataset and last evaluation result. |
 | `serving/` | Container sources, DevOps build, VM runbook, smoke test. |
 
@@ -118,10 +123,19 @@ Allow dynamic-group DataScienceJobRuns to use log-content in tenancy
   attaching the artifact is a separate call (direct upload, or import from
   Object Storage). **A deployment always requires an artifact** — an
   artifact-less model is rejected with `Model Artifact not found`.
+- The **Model Catalog is the managed model registry**: a version set groups
+  versions (labels) of the same model; promotion is a new label, rollback is a
+  pointer to an older version's artifact. `register_model.py` wires it up with
+  lineage in freeform tags (`dataset_md5`, `labels`, `seqeval_f1/…`). Custom
+  metadata (`custom_metadata_list`) is broken in the SDK — use freeform tags.
+- The registry and the runtime stay decoupled: the serving container pulls
+  weights from Object Storage at startup (a pre-authenticated `MODEL_URI`), so
+  promoting a model is a redeploy with a new URL, not an image rebuild.
 - Known-broken in this tenancy: **classic `SINGLE_MODEL` deployment of an OCIR
-  image never becomes ACTIVE.** 5/5 attempts reached "Instance pool is Running"
+  image never becomes ACTIVE.** 6/6 attempts reached "Instance pool is Running"
   and then failed ~5–8 minutes later. The only place with the real error is
-  `DataScienceClient.list_work_request_errors(work_request_id)`:
+  `DataScienceClient.list_work_request_errors(work_request_id)`
+  (the generic `WorkRequestClient` 404s on the data-science work request):
 
   > 500 Errors occurred while bootstrapping the Model Deployment: There has been
   > error in downloading and unzipping model artifact.
@@ -172,13 +186,13 @@ Allow dynamic-group DataScienceJobRuns to use log-content in tenancy
 - Runner `OL8_X86_64_STANDARD_10` ships **Podman**, not Docker — detect the
   engine in `build_spec.yaml`.
 - Build pipeline parameters substitute as `${NAME}` in build-spec commands.
-  Keep everything credential-like there: `OCIR_USERNAME`, `OCIR_TOKEN`,
-  `MODEL_PAR_URL` (the model's pre-authenticated request). Nothing sensitive in
-  git.
+  Keep everything credential-like there: `OCIR_USERNAME`, `OCIR_TOKEN`. Nothing
+  sensitive in git.
 - Making the OCIR repository public allows anonymous pulls from VMs/CI — fine
   for a demo image, not for real workloads.
-- Build steps can fetch the model straight from Object Storage through a PAR,
-  so the build itself needs no OCI SDK credentials.
+- Build steps push a **code-only** image; the model is fetched at container
+  startup from Object Storage through a PAR (`MODEL_URI`), so the build itself
+  needs no OCI SDK credentials and stays small and fast.
 
 ### Serving the model
 
@@ -188,7 +202,8 @@ Allow dynamic-group DataScienceJobRuns to use log-content in tenancy
   health endpoint, `curl` present in the image, model artifact always required
   even if the image bakes the model in.
 - This image: `GET /health`, `POST /predict {"text": ...}`, port 8080, model
-  baked at `/opt/model/ner-model` (`MODEL_DIR` override).
+  downloaded at startup into `/opt/model/ner-model` (`MODEL_DIR` override) from
+  `MODEL_URI`.
 - On a plain VM, **two firewall layers** must be opened or external traffic
   times out while `localhost` works: the Oracle Ubuntu iptables INPUT policy
   (only 22 allowed) and Podman's netavark FORWARD rules. Exact commands are in
@@ -218,7 +233,7 @@ Allow dynamic-group DataScienceJobRuns to use log-content in tenancy
 7. Decide serving early. Validate that DS Model Deployment works in your
    tenancy; if not, serve the OCIR image from a VM/CI/K8s.
 8. Keep every secret in pipeline parameters or environment variables — never in
-   git; use a PAR for build-time object access.
+   git; use a PAR for run-time object access (`MODEL_URI`).
 9. For VMs: open both firewall layers, `--restart=always`, small shape,
    teardown script.
 10. Check Limits API (paginated) before choosing shapes; remember service quota
@@ -241,8 +256,9 @@ Allow dynamic-group DataScienceJobRuns to use log-content in tenancy
 
 - Never commit `serving/api_config`, `serving/keys/`, PAR URLs or auth tokens —
   [`.gitignore`](.gitignore) excludes them in this repo.
-- The model PAR is a time-limited credential: it lives in the `MODEL_PAR_URL`
-  build pipeline parameter and the local `par_ids.json`, never in the repo.
+- The model PAR is a time-limited credential: it lives in the local
+  `serving/par_ids.json` and is passed as `MODEL_URI` at container run time,
+  never in the repo.
 - If a secret is ever committed or leaked: rotate it immediately (delete the
   old auth token, set the new one as the pipeline parameter) — removing the
   file is not enough, git history keeps it.

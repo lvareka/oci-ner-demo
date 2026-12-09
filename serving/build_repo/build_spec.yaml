@@ -7,19 +7,8 @@ env:
   variables:
     REGISTRY: "fra.ocir.io"
     REPO: "frlhgky6byd1/ner-serving"
-    IMAGE_TAG: "v4"
+    IMAGE_TAG: "v5"
 steps:
-  - type: Command
-    name: "download-model"
-    # MODEL_PAR_URL is a build pipeline parameter (a pre-authenticated request,
-    # i.e. a time-limited credential) — never committed to this repository.
-    command: |
-      set -euo pipefail
-      mkdir -p model
-      curl -fsSL "${MODEL_PAR_URL}" -o ner-model.tar.gz
-      tar xzf ner-model.tar.gz -C model --strip-components=1
-      echo "Model files:"; ls -la model
-
   - type: Command
     name: "build-and-push"
     command: |

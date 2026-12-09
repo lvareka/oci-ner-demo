@@ -4,9 +4,11 @@ FastAPI container for the DistilBERT NER model trained by the OCI Data Science
 pipeline in `../` (see [`../README.md`](../README.md)). The image is built by OCI
 DevOps, stored in OCIR, and runs on a plain compute VM under Podman — the
 working alternative to the Data Science BYOC deployment, which is blocked by a
-platform bug in this tenancy (see below).
+platform bug in this tenancy (see below). The image carries **code only**; the
+model is downloaded at startup and versioned in the Data Science **Model
+Catalog** (managed registry).
 
-## Live endpoint (2026-12-07)
+## Live endpoint (2026-12-09)
 
 ```
 http://92.6.148.231:8080
@@ -34,24 +36,27 @@ English templated dataset) — expected.
 
 ```
 OCI Data Science Pipeline         OCI DevOps Build              OCIR (public repo)
- prepare-data -> train -> eval     podman build + push    =>    fra.ocir.io/frlhgky6byd1/ner-serving:v4
-        |                                                              |
-        v                                                              v
-   Model artifact (tarball in Object Storage)              Compute VM (VM.Standard.E3.Flex, Ubuntu 24.04)
-   bucket ner-demo-data                                    Podman container, --restart=always, :8080
-                                                           public IP 92.6.148.231
+ prepare-data -> train -> eval     podman build (code only) => fra.ocir.io/frlhgky6byd1/ner-serving:v5
+        |                              |                                     |
+        |                              v                                     v
+        |                     Model weights (tarball in Object Storage)     Compute VM (E3.Flex, Ubuntu 24.04)
+        +-> model/metadata.json   bucket ner-demo-data                      Podman, --restart=always, :8080
+        +-> model catalog (version set, register_model.py)                  downloads model at startup via MODEL_URI
+                                                                             public IP 92.6.148.231
 ```
 
-The model is baked into the image at `/opt/model/ner-model` (override with
-`MODEL_DIR`). The build downloads it via a pre-authenticated request (PAR). The
-PAR URL is a build pipeline parameter (`MODEL_PAR_URL`), not part of the
-repository; the current one expires 2026-12-14.
+The image carries code only. At startup `entrypoint.sh` downloads the model
+tarball into `MODEL_DIR` (default `/opt/model/ner-model`) from `MODEL_URI`, a
+pre-authenticated request (PAR) URL passed at run time. A new model version is a
+redeploy with a new `MODEL_URI` — no image rebuild. The Data Science **Model
+Catalog** (version set + version labels) is the managed registry for versions,
+promotion and rollback (see `../register_model.py`).
 
 ## Where the source code is
 
 | Path | What it is |
 |---|---|
-| `build_repo/` | **Source of truth for the image**: `app.py` (FastAPI), `Dockerfile`, `build_spec.yaml` (DevOps build: download model, `podman build`, push to OCIR). |
+| `build_repo/` | **Source of truth for the image**: `app.py` (FastAPI), `entrypoint.sh` (model download at startup), `Dockerfile`, `build_spec.yaml` (DevOps build: `podman build` of code only, push to OCIR). |
 | `devops_setup.py` | One-time: creates the OCI DevOps code repository. |
 | `push_repo.py` | Pushes `build_repo/` to the code repo over git HTTPS. Needs `OCI_AUTH_TOKEN` (Customer secret key auth token) in the environment. |
 | `devops_build.py` | Creates the build stage on first use, triggers a build run, waits for it. OCIDs from `devops_ids.json`. |
@@ -60,9 +65,9 @@ repository; the current one expires 2026-12-14.
 | `test_endpoint.py` | Smoke test: polls `/health`, POSTs three samples. Defaults to the public IP in `vm_ids.json`; accepts an IP or base URL argument. |
 | `teardown_serving.py` | Destructive: terminates the VM and deletes the network + PARs (OCIDs from `*.json`). Requires `--yes`. |
 | `network_ids.json`, `vm_ids.json`, `devops_ids.json` | Created resource OCIDs. |
-| `par_ids.json` | Local only (contains the model PAR credential URL) — git-ignored. |
+| `par_ids.json` | Local only (contains the model PAR credential URL, used as `MODEL_URI` at run time) — git-ignored. |
 | `api_config`, `keys/oci_api_key.pem`, `keys/vm_key` | OCI API-key auth profile and SSH key for `ubuntu@<public-ip>`. **Sensitive — never commit.** |
-| `../gen_data.py`, `../ner_step.py`, `../ner-artifact.zip`, `../rebuild_pipeline.py`, `../run_pipeline.py` | Pipeline module (see `../README.md`). |
+| `../gen_data.py`, `../ner_step.py`, `../ner-artifact.zip`, `../rebuild_pipeline.py`, `../run_pipeline.py`, `../register_model.py`, `../model_registry_ids.json` | Pipeline + model-registry module (see `../README.md`). |
 
 All scripts authenticate with the API-key profile
 `oci.config.from_file('api_config')`; session tokens used during setup expire
@@ -73,8 +78,10 @@ after ~1 h and are no longer needed.
 - Shape `VM.Standard.E3.Flex` 1 OCPU / 8 GB, Ubuntu 24.04, AD-1, public subnet
   `10.0.1.0/24` of VCN `ner-serving-vcn` (`network_ids.json`).
 - Cloud-init: `apt-get install -y podman` then
-  `podman run -d --name ner-serving --restart=always -p 8080:8080 fra.ocir.io/frlhgky6byd1/ner-serving:v4`
-  (anonymous pull — OCIR repo is public).
+  `podman run -d --name ner-serving --restart=always -p 8080:8080 \
+     -e MODEL_URI=<model PAR url> \
+     fra.ocir.io/frlhgky6byd1/ner-serving:v5`
+  (anonymous pull — OCIR repo is public; the model comes from `MODEL_URI`).
 - **Two firewall layers had to be opened** (otherwise external SYN times out
   while `localhost:8080` and the private IP work):
   1. Host iptables — Oracle Ubuntu image rejects INPUT except 22:
@@ -88,50 +95,72 @@ after ~1 h and are no longer needed.
   the Data Science custom-networking experiment. One route table cannot mix IGW
   and all-services SGW targets.
 
-## Rebuild / redeploy the image
+## Rebuild / redeploy
 
-1. Edit `build_repo/` sources and bump `IMAGE_TAG` in `build_spec.yaml` if you
-   want a new tag (current tag: `v4`).
-2. Push the sources:
+**Rebuild the image (code changes only):**
 
-   ```bash
-   OCI_AUTH_TOKEN=<auth-token> python push_repo.py
-   ```
-
-3. Trigger the build: `python devops_build.py`. Steps: download model via PAR
-   -> `podman build` -> login/push to OCIR.
+1. Edit `build_repo/` sources; bump `IMAGE_TAG` in `build_spec.yaml` for a new
+   tag (current: `v5`).
+2. Push the sources: `OCI_AUTH_TOKEN=<auth-token> python push_repo.py`.
+3. Build: `python devops_build.py` — a single `podman build` of the code, then
+   login/push to OCIR. No model is baked in, so builds are fast and small.
 4. On the VM (`ssh -i keys/vm_key ubuntu@92.6.148.231`):
 
    ```bash
-   sudo podman pull fra.ocir.io/frlhgky6byd1/ner-serving:v4
+   sudo podman pull fra.ocir.io/frlhgky6byd1/ner-serving:v5
    sudo podman rm -f ner-serving
    sudo podman run -d --name ner-serving --restart=always -p 8080:8080 \
-     fra.ocir.io/frlhgky6byd1/ner-serving:v4
+     -e MODEL_URI=<model PAR url> \
+     fra.ocir.io/frlhgky6byd1/ner-serving:v5
    ```
 
 5. Verify: `python test_endpoint.py`.
 
-If the PAR has expired, create a new one and update the `MODEL_PAR_URL` build
-pipeline parameter (console: DevOps -> build pipeline -> Parameters; no
-repository change is needed):
+**Redeploy a new model (no rebuild):** point `MODEL_URI` at the new model object
+and recreate the container. Promotion = register the model (`register_model.py`)
+then update `MODEL_URI`; rollback = `MODEL_URI` of a previous version.
+
+If the PAR has expired, create a new one for the model object:
 
 ```bash
 oci os preauth-request create --config-file api_config \
-  --name ner-model-par-build --bucket-name ner-demo-data \
+  --name ner-model-par-serving --bucket-name ner-demo-data \
   --namespace frlhgky6byd1 --access-type ObjectRead \
   --object-name datasets/books-ner-dataset/model/ner-model.tar.gz \
   --time-expires 2026-12-31
 ```
 
 Build pipeline parameters: `OCIR_USERNAME`, `OCIR_TOKEN` (rotated 2026-12-07;
-the old token was deleted) and `MODEL_PAR_URL`.
+the old token was deleted). The model PAR is now a **run-time** `MODEL_URI`, not
+a build parameter.
+
+## Model registry (promotion / rollback)
+
+`../register_model.py` promotes the trained model into the Data Science **Model
+Catalog**, which is the managed registry (the deployment service is broken, but
+the catalog works):
+
+- Creates/finds a **model version set** (`ner-model`), then registers a new
+  version (`ner-model-<label>`, `version_label`), attaches lineage tags
+  (`dataset_md5`, `labels`, `seqeval_f1/…`, `template_version`), and uploads the
+  weights as the model artifact from Object Storage.
+- Idempotent: re-running the same label reuses the model.
+- Promotion: `python register_model.py v2` after a successful training run;
+  rollback: pick an older version's object as `MODEL_URI` (or keep the version
+  for a later DS deployment once the platform bug is fixed).
+
+The catalog entry is the audit trail (version set id + model id in
+`../model_registry_ids.json`); the serving container pulls weights from Object
+Storage, so the registry and the runtime stay decoupled.
 
 ## DS Model Deployment — blocked by platform bug (trial tenancy)
 
 The intended managed route (classic `SINGLE_MODEL` instance-pool deployment of
-the OCIR image) **cannot become ACTIVE** in this tenancy. 5/5 deployments
-failed; the real error is only visible via
-`DataScienceClient.list_work_request_errors(work_request_id)`:
+the OCIR image) **cannot become ACTIVE** in this tenancy. 6/6 deployments
+failed (5/5 on 2026-12-07 + a retry on 2026-12-09); the real error is only
+visible via `DataScienceClient.list_work_request_errors(work_request_id)`
+(`WorkRequestClient` 404s on the data-science work request — use the DS
+client):
 
 > 500 Errors occurred while bootstrapping the Model Deployment: There has been
 > error in downloading and unzipping model artifact.
@@ -180,7 +209,7 @@ security-lists`).
   traceback on 2026-12-07 was rotated: the old token was deleted, the
   replacement exists only as the build pipeline `OCIR_TOKEN` default, and local
   copies were removed.
-- The model PAR is a time-limited credential kept only in the build pipeline
-  parameter `MODEL_PAR_URL` and the local, git-ignored `par_ids.json` — never in
-  the repository. It expires 2026-12-14; rotate it then.
+- The model PAR is a time-limited credential used only at run time (`MODEL_URI`)
+  and kept in the local, git-ignored `par_ids.json` — never in the repository.
+  Rotate it when it expires.
 - New git pushes need the rotated auth token (`OCI_AUTH_TOKEN`).
