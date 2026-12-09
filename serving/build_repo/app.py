@@ -32,7 +32,8 @@ app = FastAPI(title="NER serving")
 
 
 class PredictRequest(BaseModel):
-    text: str = ""
+    # Pre-filled in Swagger UI ("Try it out") so the demo runs with one click.
+    text: str = "Alice deployed TensorFlow at Oracle in Frankfurt ."
 
 
 @app.get("/", include_in_schema=False)

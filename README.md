@@ -24,7 +24,7 @@ DS pipeline (custom script steps)            ▼
 Model Catalog (register_model.py) ──► version set "ner-model" + version labels
         │                                  (weights stay in Object Storage)
         ▼  MODEL_URI (pre-authenticated request)
-OCI DevOps build (Podman) ──► OCIR  fra.ocir.io/frlhgky6byd1/ner-serving:v6
+OCI DevOps build (Podman) ──► OCIR  fra.ocir.io/frlhgky6byd1/ner-serving:v7
         │                                  (image = code only, no model)
         ▼
 Compute VM (Podman, :8080) ──► FastAPI /health, /predict

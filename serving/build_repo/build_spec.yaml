@@ -7,7 +7,7 @@ env:
   variables:
     REGISTRY: "fra.ocir.io"
     REPO: "frlhgky6byd1/ner-serving"
-    IMAGE_TAG: "v6"
+    IMAGE_TAG: "v7"
 steps:
   - type: Command
     name: "build-and-push"

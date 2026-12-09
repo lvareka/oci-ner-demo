@@ -22,21 +22,23 @@ Sample:
 ```bash
 curl.exe -s -X POST http://92.6.148.231:8080/predict \
   -H "Content-Type: application/json" \
-  -d "{\"text\":\"Alice Novak works at Oracle in Frankfurt .\"}"
-# {"text":"Alice Novak works at Oracle in Frankfurt .","entities":[
-#   {"text":"Alice","label":"PER"},{"text":"Novak","label":"PER"},
+  -d "{\"text\":\"Alice deployed TensorFlow at Oracle in Frankfurt .\"}"
+# {"text":"Alice deployed TensorFlow at Oracle in Frankfurt .","entities":[
+#   {"text":"Alice","label":"PER"},{"text":"TensorFlow","label":"PRODUCT"},
 #   {"text":"Oracle","label":"ORG"},{"text":"Frankfurt","label":"LOC"}],"count":4}
 ```
 
 Labels: `PER`, `ORG`, `LOC`, `PRODUCT`. Input is split on whitespace; write
 punctuation as separate words. Czech text gives noisy tags (model trained on an
-English templated dataset) — expected.
+English templated dataset) — expected. The Swagger UI (`/docs`) pre-fills this
+same sentence in `POST /predict`, so "Try it out" + "Execute" runs a prediction
+with one click.
 
 ## Architecture
 
 ```
 OCI Data Science Pipeline         OCI DevOps Build              OCIR (public repo)
- prepare-data -> train -> eval     podman build (code only) => fra.ocir.io/frlhgky6byd1/ner-serving:v6
+ prepare-data -> train -> eval     podman build (code only) => fra.ocir.io/frlhgky6byd1/ner-serving:v7
         |                              |                                     |
         |                              v                                     v
         |                     Model weights (tarball in Object Storage)     Compute VM (E3.Flex, Ubuntu 24.04)
@@ -80,7 +82,7 @@ after ~1 h and are no longer needed.
 - Cloud-init: `apt-get install -y podman` then
   `podman run -d --name ner-serving --restart=always -p 8080:8080 \
      -e MODEL_URI=<model PAR url> \
-     fra.ocir.io/frlhgky6byd1/ner-serving:v6`
+     fra.ocir.io/frlhgky6byd1/ner-serving:v7`
   (anonymous pull — OCIR repo is public; the model comes from `MODEL_URI`).
 - **Two firewall layers had to be opened** (otherwise external SYN times out
   while `localhost:8080` and the private IP work):
@@ -100,18 +102,18 @@ after ~1 h and are no longer needed.
 **Rebuild the image (code changes only):**
 
 1. Edit `build_repo/` sources; bump `IMAGE_TAG` in `build_spec.yaml` for a new
-   tag (current: `v6`).
+   tag (current: `v7`).
 2. Push the sources: `OCI_AUTH_TOKEN=<auth-token> python push_repo.py`.
 3. Build: `python devops_build.py` — a single `podman build` of the code, then
    login/push to OCIR. No model is baked in, so builds are fast and small.
 4. On the VM (`ssh -i keys/vm_key ubuntu@92.6.148.231`):
 
    ```bash
-   sudo podman pull fra.ocir.io/frlhgky6byd1/ner-serving:v6
+   sudo podman pull fra.ocir.io/frlhgky6byd1/ner-serving:v7
    sudo podman rm -f ner-serving
    sudo podman run -d --name ner-serving --restart=always -p 8080:8080 \
      -e MODEL_URI=<model PAR url> \
-     fra.ocir.io/frlhgky6byd1/ner-serving:v6
+     fra.ocir.io/frlhgky6byd1/ner-serving:v7
    ```
 
 5. Verify: `python test_endpoint.py`.
