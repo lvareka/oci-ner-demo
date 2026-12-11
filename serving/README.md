@@ -8,6 +8,16 @@ downloads the model from Object Storage through `MODEL_URI`.
 This is the working alternative to managed Data Science Model Deployment, which
 is blocked by a platform defect in this tenancy.
 
+## Before running these scripts
+
+A fresh clone intentionally contains no credentials. `api_config`, `keys/` and
+`par_ids.json` are git-ignored, so OCI management scripts fail until you complete
+the [root setup](../README.md#setup-from-a-fresh-clone). `test_endpoint.py` needs
+no OCI authentication.
+
+The checked-in `network_ids.json`, `vm_ids.json` and `devops_ids.json` refer to
+the existing demo resources. Replace or regenerate them for another tenancy.
+
 ## Live endpoint
 
 Base URL: <http://92.6.148.231:8080>

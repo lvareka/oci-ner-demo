@@ -4,6 +4,7 @@ serving/keys/
 serving/par_ids.json
 
 # Python
+.venv/
 __pycache__/
 *.pyc
 

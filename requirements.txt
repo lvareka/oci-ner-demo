@@ -1,0 +1,2 @@
+# Local OCI control scripts; remote pipeline and serving dependencies are separate.
+oci>=2.193,<3

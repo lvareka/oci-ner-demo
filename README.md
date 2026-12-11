@@ -32,7 +32,59 @@ Latest evaluation: seqeval F1 = 1.0 on 30 held-out sentences
 ([`metrics_v6.json`](metrics_v6.json)). The demo is about the wiring, not model
 quality.
 
+## Setup from a fresh clone
+
+This repository is a blueprint, not a one-command installer. It does not create
+the OCI tenancy, project, bucket or IAM resources, and it contains no
+credentials. In particular, `serving/api_config` is deliberately git-ignored, so
+OCI scripts fail with `ConfigFileNotFound` until that file exists.
+
+The scripts also contain resource OCIDs for the demo tenancy. To use another
+tenancy, update the project, log-group, namespace and bucket constants; replace
+or regenerate the local `*_ids.json` files as well.
+
+### Local Python environment
+
+The demo was tested with Python 3.12.
+
+```bash
+python -m venv .venv
+source .venv/Scripts/activate   # Git Bash on Windows
+# source .venv/bin/activate     # Linux/macOS
+python -m pip install -r requirements.txt
+```
+
+`requirements.txt` covers the local control scripts only. Dependencies for
+pipeline steps and the serving image are installed inside their remote runtime.
+
+### OCI API configuration
+
+Create an API signing key in OCI, then create `serving/api_config`:
+
+```ini
+[DEFAULT]
+user=ocid1.user.oc1..<user-ocid>
+fingerprint=<api-key-fingerprint>
+tenancy=ocid1.tenancy.oc1..<tenancy-ocid>
+region=eu-frankfurt-1
+key_file=/absolute/path/to/serving/keys/oci_api_key.pem
+```
+
+Keep `key_file` absolute and valid on the machine running the scripts. Never
+commit `serving/api_config`, `serving/keys/`, PAR URLs or auth tokens. Check the
+profile without making an API call:
+
+```bash
+python -c "import oci; print(oci.config.from_file('serving/api_config')['region'])"
+```
+
+The optional OCI CLI commands in the serving runbook use the same file through
+`--config-file`.
+
 ## Quick start
+
+The following steps assume the setup above and that the demo OCI resources
+already exist.
 
 1. Generate the deterministic dataset (seed 42; 80 train / 30 validation
    sentences; BIO labels for PER, ORG, LOC and PRODUCT):
@@ -78,6 +130,7 @@ For image builds, VM deployment and endpoint tests, see
 
 | Path | Purpose |
 |---|---|
+| `requirements.txt` | Local Python dependencies for the control scripts. |
 | `gen_data.py` | Synthetic dataset generator. |
 | `ner_step.py` | Pipeline step dispatched by `NER_ACTION`: prepare, train or evaluate. |
 | `ner-artifact.zip` | Pipeline step artifact; rebuild after changing `ner_step.py`. |
